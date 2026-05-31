@@ -1,0 +1,9 @@
+fastapi==0.136.3
+uvicorn==0.48.0
+yfinance==1.4.1
+numpy==2.4.6
+pandas==3.0.3
+cvxpy==1.9.1
+scipy==1.17.1
+python-dotenv==1.2.2
+httpx==0.28.1
