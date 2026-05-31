@@ -377,6 +377,68 @@ html, body, #root {
   letter-spacing: 0.08em;
 }
 
+/* ===== PORTFOLIO SIZE INPUT ===== */
+.portfolio-size-input {
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.portfolio-size-input label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.portfolio-size-field {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  max-width: 280px;
+}
+
+.dollar-prefix {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid var(--gold);
+  border-right: none;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.portfolio-size-field input {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-primary);
+  font-size: 16px;
+  padding: 10px 14px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.portfolio-size-field input:focus {
+  outline: none;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.portfolio-size-hint {
+  font-size: 13px;
+  color: var(--green);
+}
+
+.metric-secondary {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: -2px;
+}
+
 /* ===== RISK PANEL ===== */
 .risk-grid {
   display: grid;

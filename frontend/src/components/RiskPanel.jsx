@@ -1,3 +1,4 @@
+import { useState } from "react";
 import PlotWrapper from "./PlotWrapper";
 
 const TOOLTIPS = {
@@ -7,15 +8,24 @@ const TOOLTIPS = {
   drawdown: "Max Drawdown: the largest peak-to-trough drop in portfolio value over the entire history. The biggest hole you ever fell into.",
 };
 
-function RiskCard({ label, value, tooltip, positive = false }) {
+function fmt(value, portfolioSize) {
   const pct = (value * 100).toFixed(2);
-  const color = positive
-    ? parseFloat(pct) >= 0 ? "#10b981" : "#ef4444"
-    : "#ef4444";
+  if (!portfolioSize) return { pct: `${pct}%`, dollar: null };
+  const dollar = (value * portfolioSize).toFixed(2);
+  return { pct: `${pct}%`, dollar: `$${Math.abs(dollar).toLocaleString()}` };
+}
+
+function RiskCard({ label, value, tooltip, portfolioSize }) {
+  const { pct, dollar } = fmt(value, portfolioSize);
 
   return (
     <div className="metric-card" title={tooltip}>
-      <span className="metric-value" style={{ color }}>{pct}%</span>
+      <span className="metric-value" style={{ color: "#ef4444" }}>
+        {dollar ? `-${dollar}` : pct}
+      </span>
+      {dollar && (
+        <span className="metric-secondary">{pct}</span>
+      )}
       <span className="metric-label">{label}</span>
       <span className="metric-tooltip-hint">hover for explanation</span>
     </div>
@@ -23,6 +33,8 @@ function RiskCard({ label, value, tooltip, positive = false }) {
 }
 
 export default function RiskPanel({ risk }) {
+  const [portfolioSize, setPortfolioSize] = useState("");
+
   if (!risk) return null;
 
   const {
@@ -33,6 +45,7 @@ export default function RiskPanel({ risk }) {
   } = risk;
 
   const { tickers, matrix } = correlation_matrix;
+  const size = portfolioSize ? parseFloat(portfolioSize.replace(/,/g, "")) : null;
 
   // Correlation heatmap
   const heatmapData = [{
@@ -97,13 +110,34 @@ export default function RiskPanel({ risk }) {
     <section className="results-section">
       <h2 className="results-title">Risk Analytics</h2>
 
+      {/* Portfolio size input */}
+      <div className="portfolio-size-input">
+        <label htmlFor="portfolio-size">How much are you investing?</label>
+        <div className="portfolio-size-field">
+          <span className="dollar-prefix">$</span>
+          <input
+            id="portfolio-size"
+            type="number"
+            placeholder="50000"
+            value={portfolioSize}
+            onChange={e => setPortfolioSize(e.target.value)}
+            min="0"
+          />
+        </div>
+        {size && (
+          <p className="portfolio-size-hint">
+            All risk numbers are now showing dollar amounts based on ${size.toLocaleString()} invested.
+          </p>
+        )}
+      </div>
+
       <div className="risk-grid">
         <div className="risk-group">
           <h3 className="risk-group-title">Value at Risk — Historical</h3>
           <p className="chart-subtitle">Based on actual past returns. No distribution assumed.</p>
           <div className="metrics-row metrics-row-2">
-            <RiskCard label="VaR 95% (Daily)" value={var_95_historical} tooltip={TOOLTIPS.var_hist} />
-            <RiskCard label="VaR 99% (Daily)" value={var_99_historical} tooltip={TOOLTIPS.var_hist} />
+            <RiskCard label="VaR 95% (Daily)" value={var_95_historical} tooltip={TOOLTIPS.var_hist} portfolioSize={size} />
+            <RiskCard label="VaR 99% (Daily)" value={var_99_historical} tooltip={TOOLTIPS.var_hist} portfolioSize={size} />
           </div>
         </div>
 
@@ -111,8 +145,8 @@ export default function RiskPanel({ risk }) {
           <h3 className="risk-group-title">Value at Risk — Parametric</h3>
           <p className="chart-subtitle">Assumes returns follow a normal distribution.</p>
           <div className="metrics-row metrics-row-2">
-            <RiskCard label="VaR 95% (Daily)" value={var_95_parametric} tooltip={TOOLTIPS.var_param} />
-            <RiskCard label="VaR 99% (Daily)" value={var_99_parametric} tooltip={TOOLTIPS.var_param} />
+            <RiskCard label="VaR 95% (Daily)" value={var_95_parametric} tooltip={TOOLTIPS.var_param} portfolioSize={size} />
+            <RiskCard label="VaR 99% (Daily)" value={var_99_parametric} tooltip={TOOLTIPS.var_param} portfolioSize={size} />
           </div>
         </div>
 
@@ -120,8 +154,8 @@ export default function RiskPanel({ risk }) {
           <h3 className="risk-group-title">Expected Shortfall</h3>
           <p className="chart-subtitle">Average loss on days worse than VaR. Preferred by regulators.</p>
           <div className="metrics-row metrics-row-2">
-            <RiskCard label="ES 95% (Daily)" value={expected_shortfall_95} tooltip={TOOLTIPS.es} />
-            <RiskCard label="ES 99% (Daily)" value={expected_shortfall_99} tooltip={TOOLTIPS.es} />
+            <RiskCard label="ES 95% (Daily)" value={expected_shortfall_95} tooltip={TOOLTIPS.es} portfolioSize={size} />
+            <RiskCard label="ES 99% (Daily)" value={expected_shortfall_99} tooltip={TOOLTIPS.es} portfolioSize={size} />
           </div>
         </div>
 
@@ -129,7 +163,7 @@ export default function RiskPanel({ risk }) {
           <h3 className="risk-group-title">Max Drawdown</h3>
           <p className="chart-subtitle">Largest peak-to-trough drop in portfolio history.</p>
           <div className="metrics-row metrics-row-1">
-            <RiskCard label="Max Drawdown" value={max_drawdown} tooltip={TOOLTIPS.drawdown} />
+            <RiskCard label="Max Drawdown" value={max_drawdown} tooltip={TOOLTIPS.drawdown} portfolioSize={size} />
           </div>
         </div>
       </div>
