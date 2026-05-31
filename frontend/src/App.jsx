@@ -2,6 +2,7 @@ import { useState } from "react";
 import TickerInput from "./components/TickerInput";
 import ResultsPanel from "./components/ResultsPanel";
 import RiskPanel from "./components/RiskPanel";
+import StockLookup from "./components/StockLookup";
 import "./App.css";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -47,6 +48,7 @@ export default function App() {
       </header>
 
       <main className="app-main">
+        <StockLookup />
         <TickerInput onOptimize={handleOptimize} loading={loading} />
 
         {error && (

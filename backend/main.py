@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from data import fetch_prices, compute_returns
 from optimizer import optimize_portfolio, build_efficient_frontier
 from risk import compute_risk
+import yfinance as yf
 
 load_dotenv()
 
@@ -53,6 +54,55 @@ class OptimizeRequest(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "aureus-api"}
+
+
+@app.get("/stock-history/{ticker}")
+def stock_history(ticker: str, period: str = "1y"):
+    valid_periods = {"1mo", "6mo", "1y", "3y", "5y"}
+    if period not in valid_periods:
+        raise HTTPException(status_code=422, detail=f"Period must be one of {valid_periods}")
+
+    ticker = ticker.upper().strip()
+    if not all(c.isalnum() or c in "-." for c in ticker) or len(ticker) > 6:
+        raise HTTPException(status_code=422, detail="Invalid ticker symbol.")
+
+    try:
+        t = yf.Ticker(ticker)
+        hist = t.history(period=period, auto_adjust=True)
+
+        if hist.empty:
+            raise HTTPException(status_code=404, detail=f"No data found for {ticker}.")
+
+        info = t.fast_info
+        current_price = round(float(info.last_price), 2) if hasattr(info, "last_price") else None
+        year_high = round(float(info.year_high), 2) if hasattr(info, "year_high") else None
+        year_low = round(float(info.year_low), 2) if hasattr(info, "year_low") else None
+
+        start_price = float(hist["Close"].iloc[0])
+        end_price = float(hist["Close"].iloc[-1])
+        total_return = round((end_price - start_price) / start_price * 100, 2)
+
+        prices = [
+            {"date": str(date.date()), "price": round(float(price), 2)}
+            for date, price in hist["Close"].items()
+        ]
+
+        return {
+            "ticker": ticker,
+            "period": period,
+            "prices": prices,
+            "stats": {
+                "current_price": current_price,
+                "year_high": year_high,
+                "year_low": year_low,
+                "total_return": total_return,
+            },
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Could not fetch data for {ticker}: {str(e)}")
 
 
 @app.post("/optimize")
