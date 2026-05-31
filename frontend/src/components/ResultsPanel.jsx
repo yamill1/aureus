@@ -1,4 +1,4 @@
-import Plot from "react-plotly.js";
+import PlotWrapper from "./PlotWrapper";
 
 const TOOLTIP = {
   expected_annual_return: "The average yearly gain the optimizer expects based on 3 years of historical data. Not a guarantee.",
@@ -148,18 +148,18 @@ export default function ResultsPanel({ result }) {
       <div className="charts-grid">
         <div className="chart-card">
           <h3>Portfolio Weights</h3>
-          <Plot data={pieData} layout={pieLayout} config={plotConfig} style={{ width: "100%", height: 300 }} />
+          <PlotWrapper data={pieData} layout={pieLayout} style={{ width: "100%", height: 300 }} />
         </div>
 
         <div className="chart-card">
           <h3>Weight Breakdown</h3>
-          <Plot data={barData} layout={barLayout} config={plotConfig} style={{ width: "100%", height: 300 }} />
+          <PlotWrapper data={barData} layout={barLayout} style={{ width: "100%", height: 300 }} />
         </div>
 
         <div className="chart-card chart-wide">
           <h3>Efficient Frontier</h3>
           <p className="chart-subtitle">Every point on the curve is an optimal portfolio. The star is yours.</p>
-          <Plot data={frontierData} layout={frontierLayout} config={plotConfig} style={{ width: "100%", height: 350 }} />
+          <PlotWrapper data={frontierData} layout={frontierLayout} style={{ width: "100%", height: 350 }} />
         </div>
       </div>
 
