@@ -37,7 +37,7 @@ class OptimizeRequest(BaseModel):
             raise ValueError("Maximum 15 tickers allowed.")
         cleaned = [t.strip().upper() for t in v]
         for t in cleaned:
-            if not t.isalpha() or len(t) > 5:
+            if not all(c.isalnum() or c in "-." for c in t) or len(t) > 6:
                 raise ValueError(f"'{t}' does not look like a valid stock ticker.")
         return cleaned
 
