@@ -1,6 +1,7 @@
 import { useState } from "react";
 import TickerInput from "./components/TickerInput";
 import ResultsPanel from "./components/ResultsPanel";
+import RiskPanel from "./components/RiskPanel";
 import "./App.css";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
@@ -62,6 +63,7 @@ export default function App() {
         )}
 
         {result && !loading && <ResultsPanel result={result} />}
+        {result && !loading && result.risk && <RiskPanel risk={result.risk} />}
       </main>
 
       <footer className="app-footer">

@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 from data import fetch_prices, compute_returns
 from optimizer import optimize_portfolio, build_efficient_frontier
+from risk import compute_risk
 
 load_dotenv()
 
@@ -68,6 +69,11 @@ def optimize(req: OptimizeRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Unexpected error: {str(e)}")
 
+    try:
+        risk = compute_risk(returns, result.weights)
+    except Exception:
+        risk = None
+
     return {
         "tickers": req.tickers,
         "weights": result.weights,
@@ -78,4 +84,15 @@ def optimize(req: OptimizeRequest):
             "sortino_ratio": result.sortino_ratio,
         },
         "efficient_frontier": frontier,
+        "risk": {
+            "var_95_historical": risk.var_95_historical,
+            "var_99_historical": risk.var_99_historical,
+            "var_95_parametric": risk.var_95_parametric,
+            "var_99_parametric": risk.var_99_parametric,
+            "expected_shortfall_95": risk.expected_shortfall_95,
+            "expected_shortfall_99": risk.expected_shortfall_99,
+            "max_drawdown": risk.max_drawdown,
+            "risk_contribution": risk.risk_contribution,
+            "correlation_matrix": risk.correlation_matrix,
+        } if risk else None,
     }

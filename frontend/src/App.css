@@ -377,6 +377,33 @@ html, body, #root {
   letter-spacing: 0.08em;
 }
 
+/* ===== RISK PANEL ===== */
+.risk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 8px;
+}
+
+.risk-group {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.risk-group-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+.metrics-row-2 { grid-template-columns: 1fr 1fr; }
+.metrics-row-1 { grid-template-columns: 1fr; }
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
   .app-main { padding: 24px 16px; }
