@@ -11,16 +11,26 @@ import yfinance as yf
 
 load_dotenv()
 
+
+def get_cors_origins() -> list[str]:
+    """Read an explicit comma-separated allowlist of frontend origins."""
+    configured_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173")
+    origins = [origin.strip() for origin in configured_origins.split(",") if origin.strip()]
+    if not origins:
+        raise RuntimeError("CORS_ORIGINS must contain at least one allowed origin.")
+    return origins
+
+
 app = FastAPI(
     title="Aureus API",
     description="AI-powered portfolio optimization and risk analytics",
     version="1.0.0",
 )
 
-# Allow the React frontend to talk to this backend during local development
+# Keep the browser allowlist explicit in every environment.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://aureus.vercel.app"],
+    allow_origins=get_cors_origins(),
     allow_methods=["*"],
     allow_headers=["*"],
 )
