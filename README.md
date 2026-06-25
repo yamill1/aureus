@@ -43,19 +43,35 @@ Aureus takes a list of stock tickers and a risk preference, then answers two que
 
 ## Running Locally
 
-**Prerequisites:** Python 3.10+, Node 18+
+**Supported runtimes:** Python 3.12 and Node.js `^20.19.0 || >=22.12.0`
+
+Apple's system Python may be older than the version Aureus supports. Check your
+runtime versions before installing dependencies:
+
+```bash
+python3.12 --version
+node --version
+```
 
 ### Backend
 
 ```bash
 cd backend
-python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+python3.12 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+cp .env.example .env
 uvicorn main:app --reload
 ```
 
-Backend runs at `http://localhost:8000`. Visit `http://localhost:8000/docs` for the interactive API explorer.
+Backend runs at `http://localhost:8000`. Verify setup at
+`http://localhost:8000/health`, then visit `http://localhost:8000/docs` for the
+interactive API explorer.
+
+`CORS_ORIGINS` is a comma-separated allowlist in `backend/.env`. The local
+default permits `http://localhost:5173`; production origins must be added
+explicitly.
 
 ### Frontend
 
@@ -65,7 +81,8 @@ npm install
 npm run dev
 ```
 
-Frontend runs at `http://localhost:5173`.
+Frontend runs at `http://localhost:5173`. Vite is configured to fail clearly
+instead of silently selecting another port when `5173` is already occupied.
 
 ---
 

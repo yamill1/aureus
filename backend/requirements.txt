@@ -1,3 +1,4 @@
+# Verified on Python 3.12. See ../README.md for local setup.
 fastapi==0.136.3
 uvicorn==0.48.0
 yfinance==1.4.1
